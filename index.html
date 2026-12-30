@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Generador QR Clásico</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 680px; margin: 2rem auto; padding: 0 1rem; }
+    textarea { width: 100%; height: 160px; padding: .75rem; font-family: monospace; }
+    .row { display: flex; gap: .75rem; margin: .75rem 0; align-items: center; flex-wrap: wrap; }
+    #qrcode { margin-top: 1.25rem; padding: 16px; background: #fff; display: inline-block; border: 1px solid #ddd; }
+  </style>
+</head>
+<body>
+  <h1>Generador QR Clásico</h1>
+  <textarea id="texto" placeholder="Pega aquí tu enlace o texto..."></textarea>
+
+  <div class="row">
+    <label>Corrección:
+      <select id="nivel">
+        <option value="L">L (baja)</option>
+        <option value="M" selected>M (media)</option>
+        <option value="Q">Q (alta)</option>
+        <option value="H">H (máxima)</option>
+      </select>
+    </label>
+    <button id="btnGenerar" type="button">Generar QR</button>
+    <button id="btnDescargar" type="button">Descargar PNG</button>
+  </div>
+
+  <div id="qrcode"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script>
+    const contenedor = document.getElementById("qrcode");
+
+    function generar() {
+      const data = document.getElementById("texto").value.trim();
+      const level = document.getElementById("nivel").value;
+      contenedor.innerHTML = "";
+      if (!data) return;
+
+      new QRCode(contenedor, {
+        text: data,
+        width: 320,
+        height: 320,
+        colorDark: "#000000",
+        colorLight: "#ffffff",
+        correctLevel: QRCode.CorrectLevel[level]
+      });
+    }
+
+    document.getElementById("btnGenerar").addEventListener("click", generar);
+
+    document.getElementById("btnDescargar").addEventListener("click", () => {
+      const img = contenedor.querySelector("img");
+      const canvas = contenedor.querySelector("canvas");
+      const src = img?.src || canvas?.toDataURL("image/png");
+      if (!src) return;
+      const a = document.createElement("a");
+      a.href = src;
+      a.download = "codigo-qr.png";
+      a.click();
+    });
+  </script>
+</body>
+</html>
